@@ -108,7 +108,18 @@ a{color:var(--teal)}
   <input type="email" id="lgEmail" placeholder="E-mail">
   <input type="password" id="lgSenha" placeholder="Senha">
   <button id="lgBtn">Entrar</button>
+  <div style="text-align:center;margin-top:10px"><a href="#" id="lgForgot" style="font-size:.85rem;color:var(--teal)">Esqueci minha senha</a></div>
   <div class="err" id="lgErr"></div>
+  <div id="lgMsg" style="color:#00662f;font-size:.85rem;margin-top:8px;display:none"></div>
+</div>
+
+<div id="setpass" style="max-width:400px;margin:60px auto;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px;display:none">
+  <h2 style="color:var(--azul);margin-bottom:6px">Defina sua senha</h2>
+  <p style="color:var(--ink2);font-size:.88rem;margin-bottom:14px">Bem-vindo(a)! Crie uma senha para acessar o painel do Marketing.</p>
+  <input type="password" id="spSenha" placeholder="Nova senha (mín. 6 caracteres)" style="width:100%;padding:10px;border:1.5px solid var(--borda);border-radius:9px;margin-bottom:10px;font-family:inherit">
+  <input type="password" id="spSenha2" placeholder="Repita a senha" style="width:100%;padding:10px;border:1.5px solid var(--borda);border-radius:9px;margin-bottom:10px;font-family:inherit">
+  <button id="spBtn" style="width:100%;background:var(--verde);color:#fff;border:none;border-radius:9px;padding:12px;font-weight:700;font-size:1rem;cursor:pointer;font-family:'Baloo 2'">Salvar e entrar</button>
+  <div class="err" id="spErr" style="color:#c0392b;font-size:.85rem;margin-top:8px;display:none"></div>
 </div>
 
 <div class="wrap" id="app" style="display:none">
@@ -174,10 +185,40 @@ let DEMANDAS = [];
 let calRef = new Date();
 
 // ---------- auth ----------
+let precisaDefinirSenha = false;
+// Detecta convite ou recuperação de senha vindos por link de e-mail
+db.auth.onAuthStateChange((event)=>{
+  if(event==='PASSWORD_RECOVERY'){ precisaDefinirSenha = true; mostrarSetPass(); }
+});
+function mostrarSetPass(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='none';
+  document.getElementById('setpass').style.display='block';
+}
 async function initAuth(){
+  const hash = window.location.hash || '';
+  // Convite (type=invite) ou recuperação (type=recovery) → definir senha
+  if(hash.includes('type=invite') || hash.includes('type=recovery')){
+    precisaDefinirSenha = true;
+    // dá tempo do supabase-js processar o token da URL
+    setTimeout(()=>{ if(precisaDefinirSenha) mostrarSetPass(); }, 800);
+    return;
+  }
   const {data:{session}} = await db.auth.getSession();
   if(session) entrar();
 }
+document.getElementById('spBtn').onclick = async ()=>{
+  const s1=document.getElementById('spSenha').value, s2=document.getElementById('spSenha2').value;
+  const err=document.getElementById('spErr'); err.style.display='none';
+  if(s1.length<6){ err.textContent='A senha precisa ter ao menos 6 caracteres.'; err.style.display='block'; return; }
+  if(s1!==s2){ err.textContent='As senhas não conferem.'; err.style.display='block'; return; }
+  const {error} = await db.auth.updateUser({password:s1});
+  if(error){ err.textContent='Erro: '+error.message; err.style.display='block'; return; }
+  precisaDefinirSenha=false;
+  history.replaceState(null,'',window.location.pathname);
+  document.getElementById('setpass').style.display='none';
+  entrar();
+};
 document.getElementById('lgBtn').onclick = async ()=>{
   const {error} = await db.auth.signInWithPassword({email:document.getElementById('lgEmail').value.trim(),password:document.getElementById('lgSenha').value});
   const err = document.getElementById('lgErr');
@@ -185,9 +226,20 @@ document.getElementById('lgBtn').onclick = async ()=>{
   entrar();
 };
 document.getElementById('lgSenha').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lgBtn').click()});
+document.getElementById('lgForgot').onclick = async (e)=>{
+  e.preventDefault();
+  const email=document.getElementById('lgEmail').value.trim();
+  const err=document.getElementById('lgErr'), msg=document.getElementById('lgMsg');
+  err.style.display='none'; msg.style.display='none';
+  if(!email){ err.textContent='Digite seu e-mail acima e clique novamente em "Esqueci minha senha".'; err.style.display='block'; return; }
+  const {error} = await db.auth.resetPasswordForEmail(email, {redirectTo: window.location.origin+window.location.pathname});
+  if(error){ err.textContent='Erro: '+error.message; err.style.display='block'; return; }
+  msg.textContent='Enviamos um link de redefinição para '+email+'. Confira seu e-mail.'; msg.style.display='block';
+};
 document.getElementById('btnSair').onclick = async ()=>{ await db.auth.signOut(); location.reload(); };
 function entrar(){
   document.getElementById('login').style.display='none';
+  document.getElementById('setpass').style.display='none';
   document.getElementById('app').style.display='block';
   document.getElementById('btnSair').style.display='block';
   carregar();
