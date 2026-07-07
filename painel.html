@@ -167,7 +167,10 @@ a{color:var(--teal)}
 <script>
 const SB_URL='https://hufcjnhbtvefzyyqwedp.supabase.co';
 const SB_KEY='sb_publishable_X7_ezivS6VE4RXIp73UWPg_dGw2Mfg0';
-const db = supabase.createClient(SB_URL, SB_KEY);
+// Captura o tipo do callback ANTES do supabase-js limpar a URL (convite/recuperação)
+const RAW_URL = (window.location.hash||'').substring(1) + '&' + (window.location.search||'').substring(1);
+const AUTH_TYPE = (RAW_URL.match(/type=([a-z_]+)/)||[])[1];
+const db = supabase.createClient(SB_URL, SB_KEY, { auth: { flowType:'implicit', detectSessionInUrl:true, persistSession:true, autoRefreshToken:true } });
 
 const TIPOS = {arte_digital:['🖼️','Arte digital'],arte_impressa:['🖨️','Arte impressa'],video:['🎬','Vídeo'],evento:['🎪','Apoio a evento'],comunicado:['📢','Comunicado'],outro:['✨','Outro']};
 const STATUS = {recebida:'Recebida',avaliacao:'Em avaliação',producao:'Em produção',aprovacao:'Aguard. aprovação',entregue:'Entregue',recusada:'Recusada'};
@@ -185,10 +188,11 @@ let DEMANDAS = [];
 let calRef = new Date();
 
 // ---------- auth ----------
-let precisaDefinirSenha = false;
-// Detecta convite ou recuperação de senha vindos por link de e-mail
+// Se o usuário chegou por link de convite ou recuperação, precisa definir a senha
+let precisaDefinirSenha = (AUTH_TYPE==='invite' || AUTH_TYPE==='recovery');
 db.auth.onAuthStateChange((event)=>{
   if(event==='PASSWORD_RECOVERY'){ precisaDefinirSenha = true; mostrarSetPass(); }
+  else if(event==='SIGNED_IN' && precisaDefinirSenha){ mostrarSetPass(); }
 });
 function mostrarSetPass(){
   document.getElementById('login').style.display='none';
@@ -196,13 +200,14 @@ function mostrarSetPass(){
   document.getElementById('setpass').style.display='block';
 }
 async function initAuth(){
-  const hash = window.location.hash || '';
-  // Convite (type=invite) ou recuperação (type=recovery) → definir senha
-  if(hash.includes('type=invite') || hash.includes('type=recovery')){
-    precisaDefinirSenha = true;
-    // dá tempo do supabase-js processar o token da URL
-    setTimeout(()=>{ if(precisaDefinirSenha) mostrarSetPass(); }, 800);
-    return;
+  if(precisaDefinirSenha){
+    // aguarda o supabase-js estabelecer a sessão a partir do token da URL
+    for(let i=0;i<12;i++){
+      const {data:{session}} = await db.auth.getSession();
+      if(session){ mostrarSetPass(); return; }
+      await new Promise(r=>setTimeout(r,300));
+    }
+    mostrarSetPass(); return; // mostra mesmo assim; se não houver sessão, o erro guia o usuário
   }
   const {data:{session}} = await db.auth.getSession();
   if(session) entrar();
@@ -212,6 +217,8 @@ document.getElementById('spBtn').onclick = async ()=>{
   const err=document.getElementById('spErr'); err.style.display='none';
   if(s1.length<6){ err.textContent='A senha precisa ter ao menos 6 caracteres.'; err.style.display='block'; return; }
   if(s1!==s2){ err.textContent='As senhas não conferem.'; err.style.display='block'; return; }
+  const {data:{session}} = await db.auth.getSession();
+  if(!session){ err.textContent='O link expirou ou já foi usado. Volte ao painel, digite seu e-mail e clique em "Esqueci minha senha" para receber um novo link.'; err.style.display='block'; return; }
   const {error} = await db.auth.updateUser({password:s1});
   if(error){ err.textContent='Erro: '+error.message; err.style.display='block'; return; }
   precisaDefinirSenha=false;
