@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central de Demandas · Marketing Copapa</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Tammudu+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#003865; --verde:#008E47; --verde2:#219B50; --teal:#008A8C; --tealc:#229496; --azulc:#7EC1E0;
+  --ink:#1c2b3a; --ink2:#5a6b7b; --surface:#f4f7f9; --card:#ffffff; --borda:#dbe4ec;
+  --alerta-bg:#fdf3e0; --alerta-bd:#e0a72f; --alerta-tx:#7a5410;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Baloo Tammudu 2',sans-serif;background:var(--surface);color:var(--ink);font-size:16px;line-height:1.45}
+h1,h2,h3,.btn{font-family:'Baloo 2',sans-serif}
+header{background:var(--azul);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px}
+header img{height:46px}
+header .t1{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:1.25rem;line-height:1.1}
+header .t2{font-size:.82rem;opacity:.85;line-height:1.1}
+.wrap{max-width:880px;margin:0 auto;padding:26px 16px 80px}
+.intro{margin-bottom:22px}
+.intro h1{color:var(--azul);font-size:1.5rem}
+.intro p{color:var(--ink2);max-width:640px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:22px;margin-bottom:18px}
+.card h2{color:var(--azul);font-size:1.08rem;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h2 .num{background:var(--verde);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex:none}
+.card .hint{color:var(--ink2);font-size:.85rem;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid .full{grid-column:1/-1}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:3px}
+label .req{color:#c0392b}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
+  width:100%;padding:9px 11px;border:1.5px solid var(--borda);border-radius:9px;font-family:inherit;font-size:.95rem;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+textarea{min-height:84px;resize:vertical}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.tipos{grid-template-columns:repeat(2,1fr)}}
+.tipo{border:1.5px solid var(--borda);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;background:#fff;transition:.15s}
+.tipo:hover{border-color:var(--tealc)}
+.tipo.sel{border-color:var(--verde);background:#eef8f1;box-shadow:0 0 0 2px var(--verde) inset}
+.tipo .ic{font-size:1.5rem}
+.tipo .nm{font-weight:700;font-family:'Baloo 2';font-size:.9rem;color:var(--azul)}
+.tipo .ds{font-size:.72rem;color:var(--ink2);line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--borda);border-radius:999px;padding:6px 14px;cursor:pointer;background:#fff;font-size:.88rem;user-select:none}
+.chip.sel{background:var(--azul);border-color:var(--azul);color:#fff}
+.chk{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:.92rem}
+.chk input{width:17px;height:17px;margin-top:3px;accent-color:var(--verde);flex:none}
+.aviso{display:none;background:var(--alerta-bg);border:1.5px solid var(--alerta-bd);color:var(--alerta-tx);border-radius:10px;padding:12px 14px;font-size:.9rem;margin-top:10px}
+.aviso b{display:block}
+.cond{display:none}
+.cond.on{display:block}
+.fmt{font-size:.78rem;color:var(--ink2)}
+.btn{background:var(--verde);color:#fff;border:none;border-radius:10px;padding:13px 30px;font-size:1.02rem;font-weight:700;cursor:pointer;width:100%}
+.btn:hover{background:var(--verde2)}
+.btn:disabled{background:#9bb8a8;cursor:wait}
+.erro{color:#c0392b;font-size:.85rem;display:none;margin-top:8px}
+#telaOk{display:none;text-align:center;padding:40px 16px}
+#telaOk .big{font-size:3rem}
+#telaOk h2{color:var(--azul);font-size:1.5rem;margin:6px 0}
+#telaOk .proto{font-family:'Baloo 2';font-weight:800;font-size:1.6rem;color:var(--verde)}
+#telaOk .box{max-width:520px;margin:18px auto;text-align:left}
+footer{color:var(--ink2);font-size:.78rem;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Copapa">
+  <div><div class="t1">Central de Demandas</div><div class="t2">Marketing Copapa · Mais que papel, carinho.</div></div>
+</header>
+
+<div class="wrap" id="telaForm">
+  <div class="intro">
+    <h1>Solicite uma demanda ao Marketing</h1>
+    <p>Preencha o briefing abaixo com o máximo de detalhes. Quanto mais completo, mais rápido e certeiro será o atendimento — sem idas e vindas de perguntas.</p>
+  </div>
+
+  <!-- BLOCO 1 -->
+  <div class="card">
+    <h2><span class="num">1</span> Identificação</h2>
+    <div class="hint">Quem está pedindo e para quando.</div>
+    <div class="grid">
+      <div><label>Nome completo <span class="req">*</span></label><input type="text" id="nome"></div>
+      <div><label>Área solicitante <span class="req">*</span></label>
+        <select id="area">
+          <option value="">Selecione…</option>
+          <option>Diretoria</option>
+          <option>Gerência de Auditoria</option>
+          <option>Gerência Industrial</option>
+          <option>Gerência de Operações</option>
+          <option>Gerência de TI</option>
+          <option>Gerência Administrativo-Financeira</option>
+          <option>Diretoria Comercial</option>
+          <option>Marketing</option>
+        </select></div>
+      <div><label>Subsetor (opcional)</label><input type="text" id="subsetor" placeholder="Ex.: RH/DP, Logística, DEJUR…"></div>
+      <div><label>Gestor que aprova pelo setor <span class="req">*</span></label><input type="text" id="gestor"></div>
+      <div><label>E-mail corporativo <span class="req">*</span></label><input type="email" id="email" placeholder="voce@copapa.com.br"></div>
+      <div><label>WhatsApp com DDD (para aviso de entrega)</label><input type="tel" id="whatsapp" placeholder="(22) 99999-9999"></div>
+      <div><label>Data de entrega desejada <span class="req">*</span></label><input type="date" id="dataEntrega"></div>
+      <div><label>Data fixa de veiculação/evento (se houver)</label><input type="date" id="dataVeic"></div>
+    </div>
+    <div class="aviso" id="avisoPrazo"><b>⚠ Prazo muito próximo</b>
+      A data escolhida está a 3 dias úteis ou menos. Como já existem demandas de outros setores solicitadas com antecedência, seu pedido entrará em <b>avaliação de viabilidade</b> — o Marketing retornará confirmando o prazo possível.</div>
+  </div>
+
+  <!-- BLOCO 2 -->
+  <div class="card">
+    <h2><span class="num">2</span> Tipo de demanda</h2>
+    <div class="hint">Escolha uma opção — o formulário mostra só o que importa para o seu pedido.</div>
+    <div class="tipos" id="tipos">
+      <div class="tipo" data-t="arte_digital"><div class="ic">🖼️</div><div class="nm">Arte digital</div><div class="ds">posts, WhatsApp, TV corporativa</div></div>
+      <div class="tipo" data-t="arte_impressa"><div class="ic">🖨️</div><div class="nm">Arte impressa</div><div class="ds">cartaz, folder, banner, crachá</div></div>
+      <div class="tipo" data-t="video"><div class="ic">🎬</div><div class="nm">Vídeo</div><div class="ds">edição ou gravação</div></div>
+      <div class="tipo" data-t="evento"><div class="ic">🎪</div><div class="nm">Apoio a evento</div><div class="ds">divulgação, cobertura, materiais</div></div>
+      <div class="tipo" data-t="comunicado"><div class="ic">📢</div><div class="nm">Comunicado / texto</div><div class="ds">comunicados, e-mail, textos</div></div>
+      <div class="tipo" data-t="outro"><div class="ic">✨</div><div class="nm">Outro</div><div class="ds">descreva o que precisa</div></div>
+    </div>
+    <div style="margin-top:16px"><label>A demanda envolve algum produto específico?</label>
+      <div class="chips" id="produtos">
+        <div class="chip" data-p="Premium">Premium</div>
+        <div class="chip" data-p="Olé">Olé</div>
+        <div class="chip" data-p="Plus">Plus</div>
+        <div class="chip" data-p="Classy">Classy</div>
+        <div class="chip" data-p="Bompety">Bompety</div>
+        <div class="chip" data-p="Institucional">Nenhum — institucional</div>
+      </div>
+      <div class="grid" style="margin-top:10px"><div class="full" id="versoesWrap" style="display:none">
+        <label>Versão(ões) do produto, se souber</label><input type="text" id="versoes" placeholder="Ex.: Premium 12 rolos 30 m"></div></div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3A ARTE DIGITAL -->
+  <div class="card cond" id="c-arte_digital">
+    <h2><span class="num">3</span> Detalhes da arte digital</h2>
+    <div class="hint">O formato e a dimensão de cada canal são definidos automaticamente pelo Marketing.</div>
+    <label>Canal de veiculação <span class="req">*</span></label>
+    <div id="canaisDig">
+      <label class="chk"><input type="checkbox" value="WhatsApp"> WhatsApp <span class="fmt">· 1080×1080</span></label>
+      <label class="chk"><input type="checkbox" value="TV corporativa"> TV corporativa <span class="fmt">· 1920×1080</span></label>
+      <label class="chk"><input type="checkbox" value="Instagram Feed"> Instagram Feed <span class="fmt">· 1080×1350</span></label>
+      <label class="chk"><input type="checkbox" value="Instagram Stories"> Instagram Stories <span class="fmt">· 1080×1920</span></label>
+      <label class="chk"><input type="checkbox" value="Facebook/LinkedIn"> Facebook / LinkedIn <span class="fmt">· 1200×628</span></label>
+      <label class="chk"><input type="checkbox" value="E-mail marketing"> E-mail marketing <span class="fmt">· cabeçalho 600×300</span></label>
+      <label class="chk"><input type="checkbox" value="Site/Intranet"> Site / Intranet</label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label>Peça única ou campanha? <span class="req">*</span></label>
+        <select id="digCampanha"><option>Peça única</option><option>Campanha (várias peças)</option></select></div>
+      <div><label>Se campanha: quantas peças?</label><input type="number" id="digQtd" min="1"></div>
+      <div class="full"><label>Título / tema da peça <span class="req">*</span></label><input type="text" id="digTitulo"></div>
+      <div class="full"><label>Texto que deve constar na arte <span class="req">*</span></label>
+        <textarea id="digTexto" placeholder="Copy exata ou tópicos (o Marketing redige a partir dos tópicos)"></textarea></div>
+      <div class="full"><label>Informações obrigatórias (data, hora, local, contato, link, QR Code…)</label>
+        <textarea id="digInfos" placeholder="Ex.: Dia 15/08, às 14h, no refeitório. Contato: ramal 234."></textarea></div>
+      <div><label>Objetivo da peça <span class="req">*</span></label>
+        <select id="digObjetivo"><option value="">Selecione…</option><option>Informar</option><option>Convidar</option><option>Promover</option><option>Engajar</option><option>Alertar</option></select></div>
+      <div><label>Público-alvo <span class="req">*</span></label>
+        <select id="digPublico"><option value="">Selecione…</option><option>Colaboradores</option><option>Clientes</option><option>Público externo</option><option>Setor específico</option></select></div>
+      <div class="full"><label>Referências visuais / logos de parceiros (descreva; arquivos no bloco 4)</label><input type="text" id="digRefs"></div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3B ARTE IMPRESSA -->
+  <div class="card cond" id="c-arte_impressa">
+    <h2><span class="num">3</span> Detalhes da arte impressa</h2>
+    <div class="grid">
+      <div><label>Tipo de material <span class="req">*</span></label>
+        <select id="impMaterial"><option value="">Selecione…</option><option>Cartaz</option><option>Folder</option><option>Flyer</option><option>Banner / faixa</option><option>Crachá</option><option>Adesivo</option><option>Convite</option><option>Apostila</option><option>Outro</option></select></div>
+      <div><label>Tamanho <span class="req">*</span></label>
+        <select id="impTamanho"><option value="">Selecione…</option><option>A4</option><option>A3</option><option>A5</option><option>Banner 80×120 cm</option><option>Outro</option><option>Não sei — Marketing define</option></select></div>
+      <div><label>Quantidade de cópias</label><input type="number" id="impQtd" min="1"></div>
+      <div><label>Quem imprime?</label>
+        <select id="impQuem"><option>Marketing</option><option>O próprio setor</option><option>Gráfica</option><option>A definir</option></select></div>
+      <div><label>Cor</label><select id="impCor"><option>Colorido</option><option>Preto e branco</option></select></div>
+      <div></div>
+      <div class="full"><label>Texto que deve constar <span class="req">*</span></label><textarea id="impTexto"></textarea></div>
+      <div class="full"><label>Informações obrigatórias (data, hora, local, contato, QR Code…)</label><textarea id="impInfos"></textarea></div>
+      <div class="full"><label>Objetivo e público-alvo <span class="req">*</span></label><input type="text" id="impObjetivo"></div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3C VIDEO -->
+  <div class="card cond" id="c-video">
+    <h2><span class="num">3</span> Detalhes do vídeo</h2>
+    <label>Onde será exibido <span class="req">*</span></label>
+    <div id="vidCanais">
+      <label class="chk"><input type="checkbox" value="Redes sociais"> Redes sociais</label>
+      <label class="chk"><input type="checkbox" value="TV corporativa"> TV corporativa</label>
+      <label class="chk"><input type="checkbox" value="WhatsApp"> WhatsApp</label>
+      <label class="chk"><input type="checkbox" value="Evento"> Evento</label>
+      <label class="chk"><input type="checkbox" value="Treinamento"> Treinamento</label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label>Duração estimada <span class="req">*</span></label>
+        <select id="vidDuracao"><option value="">Selecione…</option><option>Até 30s</option><option>30–60s</option><option>1–3 min</option><option>Mais de 3 min</option></select></div>
+      <div><label>Gravação ou edição? <span class="req">*</span></label>
+        <select id="vidTipo"><option value="">Selecione…</option><option>Precisa gravar imagens novas</option><option>Edição de material existente</option></select></div>
+      <div class="full"><label>Se gravação: data, local, o que será gravado e quem aparece</label>
+        <textarea id="vidGravacao" placeholder="Lembre-se da autorização de uso de imagem."></textarea></div>
+      <div><label>Roteiro</label>
+        <select id="vidRoteiro"><option>Marketing cria a partir dos tópicos</option><option>Já existe (anexar no bloco 4)</option></select></div>
+      <div><label>Recursos desejados</label><input type="text" id="vidRecursos" placeholder="locução, legenda, trilha, animação…"></div>
+      <div class="full"><label>Referências (links de vídeos parecidos)</label><input type="text" id="vidRefs"></div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3D EVENTO -->
+  <div class="card cond" id="c-evento">
+    <h2><span class="num">3</span> Detalhes do evento</h2>
+    <div class="grid">
+      <div><label>Nome do evento <span class="req">*</span></label><input type="text" id="evtNome"></div>
+      <div><label>Data(s), horário e local <span class="req">*</span></label><input type="text" id="evtData"></div>
+      <div><label>Público estimado e perfil <span class="req">*</span></label><input type="text" id="evtPublico"></div>
+      <div><label>Orçamento definido para materiais?</label><input type="text" id="evtOrcamento" placeholder="Sim/não · valor, se houver"></div>
+      <div class="full"><label>Programação / cronograma (resuma; anexe arquivos no bloco 4)</label><textarea id="evtProg"></textarea></div>
+    </div>
+    <label style="margin-top:10px">O que o Marketing precisa fazer <span class="req">*</span></label>
+    <div id="evtApoio">
+      <label class="chk"><input type="checkbox" value="Divulgação prévia (artes/convites)"> Divulgação prévia (artes/convites)</label>
+      <label class="chk"><input type="checkbox" value="Sinalização (backdrop, banner, totem)"> Sinalização (backdrop, banner, totem)</label>
+      <label class="chk"><input type="checkbox" value="Crachás/credenciais"> Crachás / credenciais</label>
+      <label class="chk"><input type="checkbox" value="Cobertura fotográfica"> Cobertura fotográfica</label>
+      <label class="chk"><input type="checkbox" value="Cobertura em vídeo"> Cobertura em vídeo</label>
+      <label class="chk"><input type="checkbox" value="Pós-evento (aftermovie/agradecimento)"> Pós-evento (aftermovie / agradecimento)</label>
+      <label class="chk"><input type="checkbox" value="Brindes/materiais"> Brindes / materiais</label>
+      <label class="chk"><input type="checkbox" value="Apoio ao cerimonial/roteiro"> Apoio ao cerimonial / roteiro</label>
+    </div>
+    <div class="grid" style="margin-top:10px"><div class="full"><label>Patrocinadores / parceiros com logo?</label><input type="text" id="evtParceiros"></div></div>
+  </div>
+
+  <!-- BLOCO 3E COMUNICADO -->
+  <div class="card cond" id="c-comunicado">
+    <h2><span class="num">3</span> Detalhes do comunicado / texto</h2>
+    <label>Canal de publicação <span class="req">*</span></label>
+    <div id="comCanais">
+      <label class="chk"><input type="checkbox" value="E-mail corporativo"> E-mail corporativo</label>
+      <label class="chk"><input type="checkbox" value="WhatsApp"> WhatsApp</label>
+      <label class="chk"><input type="checkbox" value="Mural"> Mural</label>
+      <label class="chk"><input type="checkbox" value="Intranet"> Intranet</label>
+      <label class="chk"><input type="checkbox" value="Redes sociais"> Redes sociais</label>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label>Assunto <span class="req">*</span></label><input type="text" id="comAssunto"></div>
+      <div><label>Data de publicação <span class="req">*</span></label><input type="date" id="comData"></div>
+      <div class="full"><label>Informações-chave (o quê, quem, quando, onde, por quê) <span class="req">*</span></label><textarea id="comInfos"></textarea></div>
+      <div><label>Tom da comunicação</label>
+        <select id="comTom"><option>Informativo</option><option>Formal</option><option>Leve / descontraído</option></select></div>
+      <div><label>Precisa de arte acompanhando?</label><select id="comArte"><option>Não</option><option>Sim</option></select></div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3F OUTRO -->
+  <div class="card cond" id="c-outro">
+    <h2><span class="num">3</span> Descreva a sua demanda</h2>
+    <div class="grid"><div class="full"><label>O que você precisa? <span class="req">*</span></label>
+      <textarea id="outroDesc" placeholder="Conte com detalhes o que precisa, para quê e para quem."></textarea></div></div>
+  </div>
+
+  <!-- BLOCO 4 -->
+  <div class="card">
+    <h2><span class="num">4</span> Finalização</h2>
+    <div class="grid">
+      <div class="full"><label>Objetivo geral / resultado esperado <span class="req">*</span></label>
+        <textarea id="objetivo" placeholder="O que o seu setor espera alcançar com esta demanda?"></textarea></div>
+      <div class="full"><label>Anexos (logos, fotos, textos, referências)</label>
+        <input type="file" id="anexos" multiple></div>
+      <div><label>Como quer ser avisado da entrega? <span class="req">*</span></label>
+        <select id="avisoPor"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option><option value="ambos">E-mail e WhatsApp</option></select></div>
+      <div><label>Observações</label><input type="text" id="obs"></div>
+    </div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="ciencia">
+      <span><b>Estou ciente</b> de que solicitações com prazo inferior a 3 dias úteis entram em avaliação de viabilidade e podem ser renegociadas, pois existem demandas de outros setores solicitadas com antecedência. <span class="req">*</span></span></label>
+    <button class="btn" id="enviar" style="margin-top:14px">Enviar demanda ao Marketing</button>
+    <div class="erro" id="erro"></div>
+  </div>
+</div>
+
+<div class="wrap" id="telaOk">
+  <div class="big">✅</div>
+  <h2>Demanda enviada!</h2>
+  <div class="proto" id="okProto"></div>
+  <div class="box card">
+    <p id="okMsg"></p>
+    <p style="margin-top:8px;color:var(--ink2);font-size:.9rem">Guarde o número de protocolo. Você será avisado(a) pelo canal escolhido quando a demanda for concluída.</p>
+  </div>
+  <button class="btn" style="max-width:320px" onclick="location.reload()">Enviar outra demanda</button>
+</div>
+
+<footer>Copapa · Companhia Paduana de Papéis — Central de Demandas do Marketing</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://hufcjnhbtvefzyyqwedp.supabase.co';
+const SB_KEY='sb_publishable_X7_ezivS6VE4RXIp73UWPg_dGw2Mfg0';
+const db = supabase.createClient(SB_URL, SB_KEY);
+
+// ---- tipo de demanda ----
+let tipoSel = null;
+document.querySelectorAll('#tipos .tipo').forEach(el=>{
+  el.onclick = ()=>{
+    document.querySelectorAll('#tipos .tipo').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');
+    tipoSel = el.dataset.t;
+    document.querySelectorAll('.cond').forEach(c=>c.classList.remove('on'));
+    document.getElementById('c-'+tipoSel).classList.add('on');
+  };
+});
+
+// ---- produtos ----
+document.querySelectorAll('#produtos .chip').forEach(ch=>{
+  ch.onclick = ()=>{
+    if(ch.dataset.p==='Institucional'){
+      document.querySelectorAll('#produtos .chip').forEach(x=>x.classList.remove('sel'));
+      ch.classList.add('sel');
+    } else {
+      document.querySelector('#produtos .chip[data-p="Institucional"]').classList.remove('sel');
+      ch.classList.toggle('sel');
+    }
+    const algum = [...document.querySelectorAll('#produtos .chip.sel')].some(x=>x.dataset.p!=='Institucional');
+    document.getElementById('versoesWrap').style.display = algum ? 'block' : 'none';
+  };
+});
+
+// ---- prazo: dias úteis ----
+function diasUteis(ate){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const fim = new Date(ate+'T00:00:00');
+  let c=0, d=new Date(hoje);
+  while(d<fim){ d.setDate(d.getDate()+1); const w=d.getDay(); if(w!==0&&w!==6)c++; }
+  return c;
+}
+const inpData = document.getElementById('dataEntrega');
+inpData.min = new Date().toISOString().slice(0,10);
+inpData.onchange = ()=>{
+  const av = document.getElementById('avisoPrazo');
+  av.style.display = (inpData.value && diasUteis(inpData.value)<=3) ? 'block' : 'none';
+};
+
+// ---- helpers ----
+const v = id => document.getElementById(id).value.trim();
+const checks = id => [...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);
+
+function validar(){
+  const falta = [];
+  if(!v('nome')) falta.push('nome');
+  if(!v('area')) falta.push('área solicitante');
+  if(!v('gestor')) falta.push('gestor que aprova');
+  if(!v('email') || !v('email').includes('@')) falta.push('e-mail válido');
+  if(!v('dataEntrega')) falta.push('data de entrega');
+  if(!tipoSel) falta.push('tipo de demanda');
+  if(tipoSel==='arte_digital'){
+    if(checks('canaisDig').length===0) falta.push('canal de veiculação');
+    if(!v('digTitulo')) falta.push('título da peça');
+    if(!v('digTexto')) falta.push('texto da arte');
+    if(!v('digObjetivo')) falta.push('objetivo da peça');
+    if(!v('digPublico')) falta.push('público-alvo');
+  }
+  if(tipoSel==='arte_impressa'){
+    if(!v('impMaterial')) falta.push('tipo de material');
+    if(!v('impTamanho')) falta.push('tamanho');
+    if(!v('impTexto')) falta.push('texto do material');
+    if(!v('impObjetivo')) falta.push('objetivo e público');
+  }
+  if(tipoSel==='video'){
+    if(checks('vidCanais').length===0) falta.push('onde será exibido');
+    if(!v('vidDuracao')) falta.push('duração');
+    if(!v('vidTipo')) falta.push('gravação ou edição');
+  }
+  if(tipoSel==='evento'){
+    if(!v('evtNome')) falta.push('nome do evento');
+    if(!v('evtData')) falta.push('data/horário/local');
+    if(!v('evtPublico')) falta.push('público estimado');
+    if(checks('evtApoio').length===0) falta.push('o que o Marketing precisa fazer');
+  }
+  if(tipoSel==='comunicado'){
+    if(checks('comCanais').length===0) falta.push('canal de publicação');
+    if(!v('comAssunto')) falta.push('assunto');
+    if(!v('comInfos')) falta.push('informações-chave');
+    if(!v('comData')) falta.push('data de publicação');
+  }
+  if(tipoSel==='outro' && !v('outroDesc')) falta.push('descrição da demanda');
+  if(!v('objetivo')) falta.push('objetivo geral');
+  if(!document.getElementById('ciencia').checked) falta.push('declaração de ciência');
+  return falta;
+}
+
+function coletaDetalhes(){
+  if(tipoSel==='arte_digital') return {canais:checks('canaisDig'),campanha:v('digCampanha'),qtd_pecas:v('digQtd'),titulo:v('digTitulo'),texto:v('digTexto'),infos_obrigatorias:v('digInfos'),objetivo_peca:v('digObjetivo'),publico:v('digPublico'),referencias:v('digRefs')};
+  if(tipoSel==='arte_impressa') return {material:v('impMaterial'),tamanho:v('impTamanho'),quantidade:v('impQtd'),quem_imprime:v('impQuem'),cor:v('impCor'),texto:v('impTexto'),infos_obrigatorias:v('impInfos'),objetivo_publico:v('impObjetivo')};
+  if(tipoSel==='video') return {exibicao:checks('vidCanais'),duracao:v('vidDuracao'),producao:v('vidTipo'),gravacao:v('vidGravacao'),roteiro:v('vidRoteiro'),recursos:v('vidRecursos'),referencias:v('vidRefs')};
+  if(tipoSel==='evento') return {nome_evento:v('evtNome'),data_local:v('evtData'),publico:v('evtPublico'),orcamento:v('evtOrcamento'),programacao:v('evtProg'),apoio:checks('evtApoio'),parceiros:v('evtParceiros')};
+  if(tipoSel==='comunicado') return {canais:checks('comCanais'),assunto:v('comAssunto'),data_publicacao:v('comData'),infos_chave:v('comInfos'),tom:v('comTom'),arte_acompanha:v('comArte')};
+  return {descricao:v('outroDesc')};
+}
+
+document.getElementById('enviar').onclick = async ()=>{
+  const erro = document.getElementById('erro');
+  erro.style.display='none';
+  const falta = validar();
+  if(falta.length){ erro.textContent='Preencha: '+falta.join(', ')+'.'; erro.style.display='block'; window.scrollTo({top:erro.getBoundingClientRect().top+window.scrollY-200,behavior:'smooth'}); return; }
+  const btn = document.getElementById('enviar');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  try{
+    // anexos
+    const files = document.getElementById('anexos').files;
+    const anexos = [];
+    for(const f of files){
+      const nome = 'anexos/'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      const {error:e1} = await db.storage.from('arquivos').upload(nome, f);
+      if(e1) throw new Error('Falha ao enviar anexo: '+e1.message);
+      anexos.push({nome:f.name, url: db.storage.from('arquivos').getPublicUrl(nome).data.publicUrl});
+    }
+    const prazoCurto = diasUteis(v('dataEntrega'))<=3;
+    const produtos = [...document.querySelectorAll('#produtos .chip.sel')].map(x=>x.dataset.p);
+    if(v('versoes')) produtos.push('Versões: '+v('versoes'));
+    const {data:novoId, error:e2} = await db.rpc('criar_demanda', {p:{
+      nome:v('nome'), area:v('area'), subsetor:v('subsetor'), email:v('email'),
+      whatsapp:v('whatsapp'), gestor:v('gestor'),
+      data_entrega:v('dataEntrega'), data_veiculacao:v('dataVeic')||'',
+      tipo:tipoSel, produtos, detalhes:coletaDetalhes(),
+      objetivo:v('objetivo'), aprovador:v('gestor'), aviso_por:v('avisoPor'),
+      observacoes:v('obs'), prazo_curto:prazoCurto,
+      status: prazoCurto?'avaliacao':'recebida', anexos
+    }});
+    if(e2) throw new Error(e2.message);
+    document.getElementById('telaForm').style.display='none';
+    const proto = 'DM-'+String(novoId).padStart(4,'0');
+    document.getElementById('okProto').textContent = 'Protocolo '+proto;
+    document.getElementById('okMsg').innerHTML = prazoCurto
+      ? '<b>Atenção:</b> o prazo solicitado está muito próximo. Seu pedido entrou em <b>avaliação de viabilidade</b> — em até 1 dia útil o Marketing retornará confirmando o prazo possível.'
+      : 'Sua solicitação já está na fila do Marketing com entrega prevista para <b>'+v('dataEntrega').split('-').reverse().join('/')+'</b>.';
+    document.getElementById('telaOk').style.display='block';
+    window.scrollTo(0,0);
+  }catch(err){
+    erro.textContent = 'Erro ao enviar: '+err.message;
+    erro.style.display='block';
+  }
+  btn.disabled=false; btn.textContent='Enviar demanda ao Marketing';
+};
+</script>
+</body>
+</html>

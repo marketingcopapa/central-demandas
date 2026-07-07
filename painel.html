@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Marketing · Copapa</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Tammudu+2:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#003865; --verde:#008E47; --verde2:#219B50; --teal:#008A8C; --azulc:#7EC1E0;
+  --ink:#1c2b3a; --ink2:#5a6b7b; --surface:#f4f7f9; --card:#fff; --borda:#dbe4ec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Baloo Tammudu 2',sans-serif;background:var(--surface);color:var(--ink);font-size:15px}
+h1,h2,h3,button{font-family:'Baloo 2',sans-serif}
+header{background:var(--azul);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px}
+header img{height:42px}
+header .t1{font-weight:700;font-size:1.15rem;font-family:'Baloo 2'}
+header .t2{font-size:.78rem;opacity:.85}
+header .sair{margin-left:auto;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:5px 14px;cursor:pointer;display:none}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+/* login */
+#login{max-width:400px;margin:60px auto;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px}
+#login h2{color:var(--azul);margin-bottom:12px}
+#login input{width:100%;padding:10px;border:1.5px solid var(--borda);border-radius:9px;margin-bottom:10px;font-family:inherit}
+#login button{width:100%;background:var(--verde);color:#fff;border:none;border-radius:9px;padding:12px;font-weight:700;font-size:1rem;cursor:pointer}
+#login .err{color:#c0392b;font-size:.85rem;margin-top:8px;display:none}
+/* tabs */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--borda);background:#fff;border-radius:999px;padding:8px 20px;cursor:pointer;font-weight:700;font-family:'Baloo 2';color:var(--ink2)}
+.tab.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.pane{display:none}.pane.on{display:block}
+/* fila */
+.dem{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:center;cursor:pointer;flex-wrap:wrap}
+.dem:hover{border-color:var(--teal)}
+.dem .ic{font-size:1.4rem;flex:none}
+.dem .tit{font-weight:700;font-family:'Baloo 2';color:var(--azul)}
+.dem .sub{font-size:.82rem;color:var(--ink2)}
+.dem .dir{margin-left:auto;text-align:right;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.b-data{background:#eef4fa;color:var(--azul)}
+.b-data.urgente{background:#fdeaea;color:#b03030}
+.b-data.atrasada{background:#b03030;color:#fff}
+.b-curto{background:#fdf3e0;color:#7a5410}
+.st{border:1.5px solid var(--borda);border-radius:8px;padding:5px 8px;font-family:inherit;font-size:.82rem}
+.chipst{border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.st-recebida{background:#e3f0fa;color:#155a8a}.st-avaliacao{background:#fdf3e0;color:#8a5a10}
+.st-producao{background:#e0f2f2;color:#00696b}.st-aprovacao{background:#ece8f7;color:#4a3d8f}
+.st-entregue{background:#e4f4ea;color:#00662f}.st-recusada{background:#fdeaea;color:#a02020}
+.filtros{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.filtros select{border:1.5px solid var(--borda);border-radius:8px;padding:7px 10px;font-family:inherit;background:#fff}
+.vazio{color:var(--ink2);text-align:center;padding:40px}
+/* agenda */
+.cal-head{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.cal-head h2{color:var(--azul)}
+.cal-head button{border:1.5px solid var(--borda);background:#fff;border-radius:8px;padding:4px 12px;cursor:pointer;font-size:1rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{font-size:.75rem;font-weight:700;color:var(--ink2);text-align:center;padding:4px}
+.cal .dia{background:#fff;border:1px solid var(--borda);border-radius:9px;min-height:86px;padding:5px;font-size:.75rem}
+.cal .dia .n{font-weight:700;color:var(--ink2)}
+.cal .dia.hoje{border-color:var(--verde);box-shadow:0 0 0 1.5px var(--verde)}
+.cal .dia.fora{opacity:.35}
+.cal .ev{border-radius:6px;padding:1px 5px;margin-top:3px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+/* dash */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:14px 16px}
+.tile .k{font-size:1.9rem;font-weight:800;font-family:'Baloo 2';color:var(--azul);line-height:1.1}
+.tile .l{font-size:.8rem;color:var(--ink2)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.chart{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:16px}
+.chart h3{color:var(--azul);font-size:.95rem;margin-bottom:10px}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.brow .lb{width:170px;font-size:.8rem;color:var(--ink);text-align:right;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bar-wrap{flex:1;display:flex;align-items:center;gap:6px}
+.brow .bar{height:20px;background:var(--verde);border-radius:0 4px 4px 0;min-width:2px;transition:.2s}
+.brow:hover .bar{background:var(--verde2)}
+.brow .val{font-size:.8rem;font-weight:700;color:var(--ink)}
+/* modal */
+#overlay{display:none;position:fixed;inset:0;background:rgba(10,30,50,.55);z-index:50;overflow:auto;padding:30px 12px}
+#modal{max-width:760px;margin:0 auto;background:#fff;border-radius:16px;padding:26px}
+#modal .top{display:flex;align-items:flex-start;gap:12px}
+#modal h2{color:var(--azul)}
+#modal .x{margin-left:auto;border:none;background:#eef2f6;border-radius:8px;width:34px;height:34px;font-size:1.1rem;cursor:pointer}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:4px 12px;margin:14px 0;font-size:.9rem}
+.kv .k{color:var(--ink2);font-weight:600}
+.kv .v{white-space:pre-wrap}
+.sec{border-top:1px solid var(--borda);margin-top:16px;padding-top:14px}
+.sec h3{color:var(--azul);font-size:.95rem;margin-bottom:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.abtn{border:none;border-radius:9px;padding:10px 16px;font-weight:700;font-family:'Baloo 2';cursor:pointer;font-size:.88rem;text-decoration:none;display:inline-block;color:#fff;background:var(--teal)}
+.abtn.verde{background:var(--verde)}.abtn.azul{background:var(--azul)}.abtn.cinza{background:#5a6b7b}
+#promptBox{display:none;margin-top:10px}
+#promptBox textarea{width:100%;min-height:220px;border:1.5px solid var(--borda);border-radius:9px;padding:10px;font-family:monospace;font-size:.78rem}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Copapa">
+  <div><div class="t1">Painel do Marketing</div><div class="t2">Central de Demandas · Copapa</div></div>
+  <button class="sair" id="btnSair">Sair</button>
+</header>
+
+<div id="login">
+  <h2>Acesso do Marketing</h2>
+  <input type="email" id="lgEmail" placeholder="E-mail">
+  <input type="password" id="lgSenha" placeholder="Senha">
+  <button id="lgBtn">Entrar</button>
+  <div class="err" id="lgErr"></div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="tabs">
+    <div class="tab on" data-p="fila">📋 Fila</div>
+    <div class="tab" data-p="agenda">📅 Agenda</div>
+    <div class="tab" data-p="dash">📊 Dashboards</div>
+  </div>
+
+  <div class="pane on" id="p-fila">
+    <div class="filtros">
+      <select id="fStatus">
+        <option value="">Todos os status</option>
+        <option value="recebida">Recebida</option><option value="avaliacao">Em avaliação</option>
+        <option value="producao">Em produção</option><option value="aprovacao">Aguardando aprovação</option>
+        <option value="entregue">Entregue</option><option value="recusada">Recusada</option>
+      </select>
+      <select id="fArea"><option value="">Todas as áreas</option></select>
+      <select id="fTipo">
+        <option value="">Todos os tipos</option>
+        <option value="arte_digital">Arte digital</option><option value="arte_impressa">Arte impressa</option>
+        <option value="video">Vídeo</option><option value="evento">Evento</option>
+        <option value="comunicado">Comunicado</option><option value="outro">Outro</option>
+      </select>
+    </div>
+    <div id="fila"></div>
+  </div>
+
+  <div class="pane" id="p-agenda">
+    <div class="cal-head">
+      <button id="calPrev">‹</button><h2 id="calTitulo"></h2><button id="calNext">›</button>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+
+  <div class="pane" id="p-dash">
+    <div class="tiles" id="tiles"></div>
+    <div class="charts" id="charts"></div>
+  </div>
+</div>
+
+<div id="overlay"><div id="modal"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+const SB_URL='https://hufcjnhbtvefzyyqwedp.supabase.co';
+const SB_KEY='sb_publishable_X7_ezivS6VE4RXIp73UWPg_dGw2Mfg0';
+const db = supabase.createClient(SB_URL, SB_KEY);
+
+const TIPOS = {arte_digital:['🖼️','Arte digital'],arte_impressa:['🖨️','Arte impressa'],video:['🎬','Vídeo'],evento:['🎪','Apoio a evento'],comunicado:['📢','Comunicado'],outro:['✨','Outro']};
+const STATUS = {recebida:'Recebida',avaliacao:'Em avaliação',producao:'Em produção',aprovacao:'Aguard. aprovação',entregue:'Entregue',recusada:'Recusada'};
+const FORMATOS = {'WhatsApp':'1080×1080 px (quadrado)','TV corporativa':'1920×1080 px (Full HD paisagem)','Instagram Feed':'1080×1350 px (retrato)','Instagram Stories':'1080×1920 px (vertical)','Facebook/LinkedIn':'1200×628 px (paisagem)','E-mail marketing':'600×300 px (cabeçalho)','Site/Intranet':'conforme o espaço'};
+const BRAND = `MANUAL DA MARCA COPAPA (resumo operacional)
+- Cores oficiais: verde claro #219B50 · verde escuro #008E47 · verde-água #229496 · teal #008A8C · azul claro #7EC1E0 · azul institucional #003865
+- Tipografia: Rockeby (títulos e destaques) · Baloo Tammudu 2 (textos longos)
+- Marca: usar versão colorida em fundos claros; versão branca em fundos escuros/azul institucional; nunca alterar cores, distorcer, aplicar sombra ou usar em fundo sem contraste
+- Área de proteção: espaço equivalente à letra "a" do lettering em todo o entorno; redução máxima digital 120px (vertical) / 180px (horizontal)
+- Elementos de apoio: padrão de folhas do símbolo (contorno ou preenchido) e "flor" de folhas, sem distorção
+- Tom de voz: acolhedor e humano — "Mais que papel, carinho." Propósito: transformar cuidado em conforto.
+- Produtos: Premium (papel higiênico folha dupla 100% celulose, top de linha) · Olé (folha dupla, campeão de vendas) · Plus (folha simples, entrada) · Classy (toalhas de papel) · Bompety (papel toalha e guardanapos)`;
+
+let DEMANDAS = [];
+let calRef = new Date();
+
+// ---------- auth ----------
+async function initAuth(){
+  const {data:{session}} = await db.auth.getSession();
+  if(session) entrar();
+}
+document.getElementById('lgBtn').onclick = async ()=>{
+  const {error} = await db.auth.signInWithPassword({email:document.getElementById('lgEmail').value.trim(),password:document.getElementById('lgSenha').value});
+  const err = document.getElementById('lgErr');
+  if(error){ err.textContent='Login inválido: '+error.message; err.style.display='block'; return; }
+  entrar();
+};
+document.getElementById('lgSenha').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lgBtn').click()});
+document.getElementById('btnSair').onclick = async ()=>{ await db.auth.signOut(); location.reload(); };
+function entrar(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('btnSair').style.display='block';
+  carregar();
+}
+
+// ---------- dados ----------
+async function carregar(){
+  const {data, error} = await db.from('demandas').select('*').order('data_entrega',{ascending:true}).order('created_at',{ascending:true});
+  if(error){ alert('Erro ao carregar: '+error.message); return; }
+  DEMANDAS = data||[];
+  const areas = [...new Set(DEMANDAS.map(d=>d.area))].sort();
+  const fA = document.getElementById('fArea');
+  fA.innerHTML = '<option value="">Todas as áreas</option>'+areas.map(a=>`<option>${a}</option>`).join('');
+  renderFila(); renderCal(); renderDash();
+}
+
+function proto(d){ return 'DM-'+String(d.id).padStart(4,'0'); }
+function titulo(d){
+  const det = d.detalhes||{};
+  return det.titulo||det.assunto||det.nome_evento||det.material||(det.descricao? det.descricao.slice(0,60):'')||TIPOS[d.tipo][1];
+}
+function fmtData(s){ return s? s.split('-').reverse().join('/') : '—'; }
+function diasUteisAte(s){
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const fim=new Date(s+'T00:00:00'); let c=0,d=new Date(hoje);
+  if(fim<hoje) return -1;
+  while(d<fim){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)c++;}
+  return c;
+}
+
+// ---------- fila ----------
+['fStatus','fArea','fTipo'].forEach(id=>document.getElementById(id).onchange=renderFila);
+function renderFila(){
+  const fs=document.getElementById('fStatus').value, fa=document.getElementById('fArea').value, ft=document.getElementById('fTipo').value;
+  const list = DEMANDAS.filter(d=>(!fs||d.status===fs)&&(!fa||d.area===fa)&&(!ft||d.tipo===ft));
+  const el = document.getElementById('fila');
+  if(!list.length){ el.innerHTML='<div class="vazio">Nenhuma demanda por aqui. 🎉</div>'; return; }
+  el.innerHTML = list.map(d=>{
+    const du = diasUteisAte(d.data_entrega);
+    const cls = d.status==='entregue'||d.status==='recusada' ? '' : (du<0?'atrasada':du<=3?'urgente':'');
+    return `<div class="dem" onclick="abrir(${d.id})">
+      <div class="ic">${TIPOS[d.tipo][0]}</div>
+      <div><div class="tit">${proto(d)} · ${titulo(d)}</div>
+        <div class="sub">${d.area}${d.subsetor?' · '+d.subsetor:''} · ${d.nome} · pedido em ${fmtData((d.created_at||'').slice(0,10))}</div></div>
+      <div class="dir">
+        ${d.prazo_curto?'<span class="badge b-curto">prazo curto</span>':''}
+        <span class="badge b-data ${cls}">📅 ${fmtData(d.data_entrega)}${du>=0?' · '+du+' d.u.':' · atrasada'}</span>
+        <select class="st" onclick="event.stopPropagation()" onchange="mudaStatus(${d.id},this.value)">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${d.status===k?'selected':''}>${v}</option>`).join('')}
+        </select>
+      </div></div>`;
+  }).join('');
+}
+async function mudaStatus(id, st){
+  const {error} = await db.from('demandas').update({status:st}).eq('id',id);
+  if(error){ alert(error.message); return; }
+  const d = DEMANDAS.find(x=>x.id===id); if(d) d.status=st;
+  renderCal(); renderDash();
+}
+
+// ---------- agenda ----------
+document.getElementById('calPrev').onclick=()=>{calRef.setMonth(calRef.getMonth()-1);renderCal()};
+document.getElementById('calNext').onclick=()=>{calRef.setMonth(calRef.getMonth()+1);renderCal()};
+function renderCal(){
+  const y=calRef.getFullYear(), m=calRef.getMonth();
+  document.getElementById('calTitulo').textContent = calRef.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const prim = new Date(y,m,1), ini = new Date(prim); ini.setDate(1-prim.getDay());
+  const hoje = new Date().toISOString().slice(0,10);
+  let html = ['dom','seg','ter','qua','qui','sex','sáb'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const stCor = {recebida:'#e3f0fa;color:#155a8a',avaliacao:'#fdf3e0;color:#8a5a10',producao:'#e0f2f2;color:#00696b',aprovacao:'#ece8f7;color:#4a3d8f',entregue:'#e4f4ea;color:#00662f',recusada:'#fdeaea;color:#a02020'};
+  for(let i=0;i<42;i++){
+    const d = new Date(ini); d.setDate(ini.getDate()+i);
+    const iso = d.toISOString().slice(0,10);
+    const evs = DEMANDAS.filter(x=>x.data_entrega===iso);
+    html += `<div class="dia ${d.getMonth()!==m?'fora':''} ${iso===hoje?'hoje':''}"><div class="n">${d.getDate()}</div>`+
+      evs.map(e=>`<div class="ev" style="background:${stCor[e.status]||'#eee'}" onclick="abrir(${e.id})" title="${proto(e)} · ${titulo(e)} · ${STATUS[e.status]}">${TIPOS[e.tipo][0]} ${proto(e)}</div>`).join('')+`</div>`;
+  }
+  document.getElementById('cal').innerHTML = html;
+}
+
+// ---------- dashboards ----------
+function conta(arr, fn){ const m={}; arr.forEach(x=>{ const k=fn(x); if(Array.isArray(k)) k.forEach(kk=>m[kk]=(m[kk]||0)+1); else if(k) m[k]=(m[k]||0)+1;}); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+function barras(titulo, dados){
+  const max = Math.max(...dados.map(d=>d[1]),1);
+  return `<div class="chart"><h3>${titulo}</h3>`+dados.map(([k,v])=>
+    `<div class="brow" title="${k}: ${v}"><div class="lb">${k}</div><div class="bar-wrap"><div class="bar" style="width:${Math.round(v/max*100)}%"></div><div class="val">${v}</div></div></div>`).join('')+`</div>`;
+}
+function renderDash(){
+  const abertas = DEMANDAS.filter(d=>!['entregue','recusada'].includes(d.status));
+  const mes = new Date().toISOString().slice(0,7);
+  const tiles = [
+    [DEMANDAS.length,'Demandas no total'],
+    [abertas.length,'Abertas agora'],
+    [DEMANDAS.filter(d=>d.status==='producao').length,'Em produção'],
+    [DEMANDAS.filter(d=>d.prazo_curto).length,'Pedidas com prazo curto'],
+    [DEMANDAS.filter(d=>d.status==='avaliacao').length,'Em avaliação'],
+    [DEMANDAS.filter(d=>(d.entrega_em||'').slice(0,7)===mes).length,'Entregues neste mês'],
+    [abertas.filter(d=>diasUteisAte(d.data_entrega)<0).length,'Atrasadas'],
+    [DEMANDAS.filter(d=>(d.created_at||'').slice(0,7)===mes).length,'Recebidas neste mês'],
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(([k,l])=>`<div class="tile"><div class="k">${k}</div><div class="l">${l}</div></div>`).join('');
+  document.getElementById('charts').innerHTML =
+    barras('Demandas por área solicitante', conta(DEMANDAS,d=>d.area)) +
+    barras('Demandas por tipo', conta(DEMANDAS,d=>TIPOS[d.tipo][1])) +
+    barras('Demandas por produto', conta(DEMANDAS,d=>(d.produtos||[]).filter(p=>!p.startsWith('Versões')))) +
+    barras('Demandas por status', conta(DEMANDAS,d=>STATUS[d.status]));
+}
+
+// ---------- modal ----------
+window.abrir = function(id){
+  const d = DEMANDAS.find(x=>x.id===id); if(!d) return;
+  const det = d.detalhes||{};
+  const kv = (k,v)=> v?`<div class="k">${k}</div><div class="v">${Array.isArray(v)?v.join(', '):v}</div>`:'';
+  const wa = (d.whatsapp||'').replace(/\D/g,'');
+  const waNum = wa? (wa.startsWith('55')?wa:'55'+wa) : '';
+  const msgPronta = `Olá, ${d.nome.split(' ')[0]}! 🎉 Sua solicitação ${proto(d)} (${titulo(d)}) está pronta. ${d.entrega_url? 'Acesse o arquivo final: '+d.entrega_url : ''} Qualquer ajuste, retorne em até 2 dias úteis. — Marketing Copapa`;
+  const mailUrl = `mailto:${d.email}?subject=${encodeURIComponent('Sua demanda '+proto(d)+' está pronta! · Marketing Copapa')}&body=${encodeURIComponent(msgPronta)}`;
+  const waUrl = waNum? `https://wa.me/${waNum}?text=${encodeURIComponent(msgPronta)}` : '';
+  document.getElementById('modal').innerHTML = `
+    <div class="top"><div style="font-size:1.6rem">${TIPOS[d.tipo][0]}</div>
+      <div><h2>${proto(d)} · ${titulo(d)}</h2>
+      <span class="chipst st-${d.status}">${STATUS[d.status]}</span>
+      ${d.prazo_curto?'<span class="chipst" style="background:#fdf3e0;color:#8a5a10">⚠ prazo curto</span>':''}</div>
+      <button class="x" onclick="fechar()">✕</button></div>
+    <div class="kv">
+      ${kv('Solicitante', d.nome)} ${kv('Área', d.area + (d.subsetor?' · '+d.subsetor:''))}
+      ${kv('Gestor aprovador', d.gestor)} ${kv('E-mail', d.email)} ${kv('WhatsApp', d.whatsapp)}
+      ${kv('Pedido em', fmtData((d.created_at||'').slice(0,10)))}
+      ${kv('Entrega desejada', fmtData(d.data_entrega))} ${kv('Veiculação fixa', d.data_veiculacao?fmtData(d.data_veiculacao):'')}
+      ${kv('Tipo', TIPOS[d.tipo][1])} ${kv('Produtos', d.produtos)}
+      ${Object.entries(det).map(([k,v])=>kv(k.replaceAll('_',' '), v)).join('')}
+      ${kv('Objetivo geral', d.objetivo)} ${kv('Observações', d.observacoes)}
+      ${kv('Avisar por', d.aviso_por)}
+      ${kv('Anexos', (d.anexos||[]).length? null : '')}
+    </div>
+    ${(d.anexos||[]).length?`<div class="sec"><h3>📎 Anexos do solicitante</h3>${d.anexos.map(a=>`<div><a href="${a.url}" target="_blank">${a.nome}</a></div>`).join('')}</div>`:''}
+    <div class="sec"><h3>✅ Entrega</h3>
+      ${d.entrega_url? `<p>Arquivo final: <a href="${d.entrega_url}" target="_blank">abrir</a> · entregue em ${fmtData((d.entrega_em||'').slice(0,10))}</p>`:'<p style="color:var(--ink2)">Nenhum arquivo entregue ainda.</p>'}
+      <div class="acts" style="margin-top:8px">
+        <label class="abtn verde" style="cursor:pointer">⬆ Subir arquivo final<input type="file" id="upEntrega" style="display:none" onchange="entregar(${d.id},this)"></label>
+        <a class="abtn azul" href="${mailUrl}">✉ Avisar por e-mail</a>
+        ${waUrl?`<a class="abtn" href="${waUrl}" target="_blank">🟢 Avisar por WhatsApp</a>`:''}
+        ${['arte_digital','arte_impressa'].includes(d.tipo)?`<button class="abtn cinza" onclick="gerarPrompt(${d.id})">🪄 Gerar prompt de arte</button>`:''}
+      </div>
+      <div id="promptBox"><p style="font-size:.82rem;color:var(--ink2);margin-bottom:6px">Cole este prompt no Claude para gerar a arte já no padrão Copapa:</p>
+        <textarea id="promptTxt" readonly></textarea>
+        <button class="abtn azul" style="margin-top:8px" onclick="copiarPrompt()">📋 Copiar prompt</button></div>
+    </div>`;
+  document.getElementById('overlay').style.display='block';
+};
+window.fechar = ()=>{ document.getElementById('overlay').style.display='none'; };
+document.getElementById('overlay').onclick = e=>{ if(e.target.id==='overlay') fechar(); };
+
+window.entregar = async function(id, inp){
+  const f = inp.files[0]; if(!f) return;
+  const nome = 'entregas/'+proto({id})+'_'+Date.now()+'_'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const {error:e1} = await db.storage.from('arquivos').upload(nome, f);
+  if(e1){ alert('Erro no upload: '+e1.message); return; }
+  const url = db.storage.from('arquivos').getPublicUrl(nome).data.publicUrl;
+  const {error:e2} = await db.from('demandas').update({entrega_url:url, entrega_em:new Date().toISOString(), status:'entregue'}).eq('id',id);
+  if(e2){ alert(e2.message); return; }
+  const d = DEMANDAS.find(x=>x.id===id); if(d){ d.entrega_url=url; d.entrega_em=new Date().toISOString(); d.status='entregue'; }
+  renderFila(); renderCal(); renderDash(); abrir(id);
+};
+
+window.gerarPrompt = function(id){
+  const d = DEMANDAS.find(x=>x.id===id); const det = d.detalhes||{};
+  let specs = '';
+  if(d.tipo==='arte_digital'){
+    specs = 'FORMATOS A GERAR (uma arte por canal):\n'+(det.canais||[]).map(c=>`- ${c}: ${FORMATOS[c]||'formato padrão do canal'}`).join('\n');
+  } else {
+    specs = `MATERIAL IMPRESSO: ${det.material||''} · tamanho ${det.tamanho||'a definir'} · ${det.cor||'colorido'} (usar CMYK/Pantone do manual, sangria 3mm)`;
+  }
+  const prompt = `Crie uma arte ${d.tipo==='arte_digital'?'digital':'para impressão'} seguindo RIGOROSAMENTE o manual da marca Copapa abaixo.
+
+${BRAND}
+
+${specs}
+
+BRIEFING DA PEÇA (${proto(d)}):
+- Título/tema: ${det.titulo||det.material||''}
+- Texto que deve constar: ${det.texto||''}
+- Informações obrigatórias: ${det.infos_obrigatorias||'—'}
+- Objetivo: ${det.objetivo_peca||det.objetivo_publico||d.objetivo||''}
+- Público-alvo: ${det.publico||''}
+- Produto(s) em destaque: ${(d.produtos||[]).join(', ')||'nenhum (institucional)'}
+- Referências: ${det.referencias||'—'}
+- Área solicitante: ${d.area}
+
+INSTRUÇÕES:
+1. Use as cores oficiais e a tipografia do manual (ou fontes livres visualmente próximas: Baloo 2 para títulos).
+2. Respeite a área de proteção e a redução máxima da marca; escolha a versão correta do logo conforme o fundo.
+3. Tom acolhedor e humano ("Mais que papel, carinho.").
+4. Entregue em PNG na dimensão exata indicada acima.`;
+  document.getElementById('promptBox').style.display='block';
+  document.getElementById('promptTxt').value = prompt;
+};
+window.copiarPrompt = ()=>{ navigator.clipboard.writeText(document.getElementById('promptTxt').value); };
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('p-'+t.dataset.p).classList.add('on');
+});
+
+initAuth();
+</script>
+</body>
+</html>
